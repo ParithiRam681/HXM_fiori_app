@@ -1,0 +1,253 @@
+<mvc:View
+    controllerName="com.kaar.zpr.employee.dashboard.controller.EmployeeDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    displayBlock="true">
+
+    <Page
+        id="employeeDetailPage"
+        title="{i18n>detailPageTitle}"
+        showNavButton="true"
+        navButtonPress=".onNavBack"
+        busy="{detailView>/busy}"
+        busyIndicatorDelay="0">
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Button
+                        icon="sap-icon://nav-back"
+                        press=".onNavBack"
+                        tooltip="{i18n>backButtonText}" />
+                </contentLeft>
+                <contentMiddle>
+                    <Title text="{i18n>detailPageTitle}" />
+                </contentMiddle>
+                <contentRight>
+                    <Button
+                        icon="sap-icon://excel-attachment"
+                        text="{i18n>exportButtonText}"
+                        press=".onExportRecord"
+                        tooltip="{i18n>exportButtonText}" />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <!-- Header Card: Employee Name, ID, Status -->
+                <Panel class="sapUiSmallMarginBottom">
+                    <HBox alignItems="Center" class="sapUiSmallMargin">
+                        <Avatar
+                            id="employeeAvatar"
+                            initials="{
+                                path: 'EmployeeName',
+                                formatter: '.formatter.formatInitials'
+                            }"
+                            displaySize="L"
+                            class="sapUiSmallMarginEnd" />
+                        <VBox>
+                            <Title
+                                text="{EmployeeName}"
+                                level="H2"
+                                class="sapUiSmallMarginBottom" />
+                            <HBox alignItems="Center">
+                                <Label text="{i18n>columnEmployeeId}:" class="sapUiSmallMarginEnd" />
+                                <Text text="{EmployeeId}" class="sapUiSmallMarginEnd" />
+                                <ObjectStatus
+                                    core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                    text="{
+                                        path: 'ValidTo',
+                                        formatter: 'Formatter.formatStatus'
+                                    }"
+                                    state="{
+                                        path: 'ValidTo',
+                                        formatter: 'Formatter.formatStatusState'
+                                    }" />
+                            </HBox>
+                        </VBox>
+                    </HBox>
+                </Panel>
+
+                <!-- Personal Information Panel -->
+                <Panel
+                    headerText="{i18n>personalInfoPanelTitle}"
+                    expandable="true"
+                    expanded="true"
+                    class="sapUiSmallMarginBottom">
+                    <form:Form editable="false">
+                        <form:layout>
+                            <form:ColumnLayout
+                                columnsM="2"
+                                columnsL="3"
+                                columnsXL="4" />
+                        </form:layout>
+                        <form:formContainers>
+                            <form:FormContainer>
+                                <form:formElements>
+                                    <form:FormElement label="{i18n>columnEmployeeId}">
+                                        <form:fields>
+                                            <Text text="{EmployeeId}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>labelValidFrom}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{ODataDate: 'sap/ui/model/odata/type/Date'}"
+                                                text="{
+                                                    path: 'ValidFrom',
+                                                    type: 'ODataDate',
+                                                    formatOptions: { style: 'medium' }
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>labelValidTo}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{ODataDate: 'sap/ui/model/odata/type/Date'}"
+                                                text="{
+                                                    path: 'ValidTo',
+                                                    type: 'ODataDate',
+                                                    formatOptions: { style: 'medium' }
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>columnCompanyCode}">
+                                        <form:fields>
+                                            <Text text="{CompanyCode}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                </form:formElements>
+                            </form:FormContainer>
+                        </form:formContainers>
+                    </form:Form>
+                </Panel>
+
+                <!-- Organizational Information Panel -->
+                <Panel
+                    headerText="{i18n>orgInfoPanelTitle}"
+                    expandable="true"
+                    expanded="true"
+                    class="sapUiSmallMarginBottom">
+                    <form:Form editable="false">
+                        <form:layout>
+                            <form:ColumnLayout
+                                columnsM="2"
+                                columnsL="3"
+                                columnsXL="4" />
+                        </form:layout>
+                        <form:formContainers>
+                            <form:FormContainer>
+                                <form:formElements>
+                                    <form:FormElement label="{i18n>columnPersonnelArea}">
+                                        <form:fields>
+                                            <Text text="{PersonnelArea}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>labelPersonnelSubArea}">
+                                        <form:fields>
+                                            <Text text="{PersonnelSubArea}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>columnEmployeeGroup}">
+                                        <form:fields>
+                                            <Text text="{EmployeeGroup}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>columnEmployeeSubGroup}">
+                                        <form:fields>
+                                            <Text text="{EmployeeSubGroup}" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                </form:formElements>
+                            </form:FormContainer>
+                        </form:formContainers>
+                    </form:Form>
+                </Panel>
+
+                <!-- Assignment Details Panel -->
+                <Panel
+                    headerText="{i18n>assignmentPanelTitle}"
+                    expandable="true"
+                    expanded="true"
+                    class="sapUiSmallMarginBottom">
+                    <form:Form editable="false">
+                        <form:layout>
+                            <form:ColumnLayout
+                                columnsM="2"
+                                columnsL="3"
+                                columnsXL="4" />
+                        </form:layout>
+                        <form:formContainers>
+                            <form:FormContainer>
+                                <form:formElements>
+                                    <form:FormElement label="{i18n>columnCostCenter}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                                text="{
+                                                    parts: [{path: 'CostCenter'}, {value: 'CostCenter'}],
+                                                    formatter: 'Formatter.formatSpecialValue'
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>labelJobKey}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                                text="{
+                                                    parts: [{path: 'JobKey'}, {value: 'JobKey'}],
+                                                    formatter: 'Formatter.formatSpecialValue'
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>columnPositionId}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                                text="{
+                                                    parts: [{path: 'PositionId'}, {value: 'PositionId'}],
+                                                    formatter: 'Formatter.formatSpecialValue'
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                    <form:FormElement label="{i18n>columnOrgUnit}">
+                                        <form:fields>
+                                            <Text
+                                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                                text="{
+                                                    parts: [{path: 'OrganizationalUnit'}, {value: 'OrganizationalUnit'}],
+                                                    formatter: 'Formatter.formatSpecialValue'
+                                                }" />
+                                        </form:fields>
+                                    </form:FormElement>
+                                </form:formElements>
+                            </form:FormContainer>
+                        </form:formContainers>
+                    </form:Form>
+                </Panel>
+
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <ToolbarSpacer />
+                <Button
+                    text="{i18n>backButtonText}"
+                    icon="sap-icon://nav-back"
+                    press=".onNavBack" />
+                <Button
+                    text="{i18n>exportButtonText}"
+                    icon="sap-icon://excel-attachment"
+                    type="Emphasized"
+                    press=".onExportRecord" />
+            </OverflowToolbar>
+        </footer>
+
+    </Page>
+
+</mvc:View>

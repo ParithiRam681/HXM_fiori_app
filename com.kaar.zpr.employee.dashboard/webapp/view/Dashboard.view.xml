@@ -1,0 +1,237 @@
+<mvc:View
+    controllerName="com.kaar.zpr.employee.dashboard.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <f:DynamicPage id="dynamicPage" headerExpanded="true" toggleHeaderOnTitleClick="false">
+
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>dashboardTitle}" level="H2" />
+                </f:heading>
+                <f:snappedHeading>
+                    <Title text="{i18n>dashboardTitle}" level="H2" />
+                </f:snappedHeading>
+                <f:actions>
+                    <SegmentedButton
+                        id="activeToggle"
+                        selectedKey="active"
+                        selectionChange=".onActiveToggleChange">
+                        <items>
+                            <SegmentedButtonItem key="active" text="{i18n>activeToggle}" />
+                            <SegmentedButtonItem key="all" text="{i18n>allToggle}" />
+                        </items>
+                    </SegmentedButton>
+                    <Button
+                        id="refreshButton"
+                        icon="sap-icon://refresh"
+                        tooltip="{i18n>refreshButtonText}"
+                        press=".onRefresh" />
+                    <Button
+                        id="exportButton"
+                        icon="sap-icon://excel-attachment"
+                        text="{i18n>exportButtonText}"
+                        tooltip="{i18n>exportButtonText}"
+                        press=".onExport" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <f:header>
+            <f:DynamicPageHeader pinnable="true">
+                <VBox class="sapUiSmallMargin">
+                    <HBox alignItems="Center" wrap="Wrap">
+                        <SearchField
+                            id="searchField"
+                            width="25rem"
+                            placeholder="{i18n>searchPlaceholder}"
+                            search=".onSearch"
+                            liveChange=".onSearchLiveChange"
+                            class="sapUiSmallMarginEnd" />
+                        <Button
+                            id="filterButton"
+                            icon="sap-icon://filter"
+                            text="{i18n>filterButtonText}"
+                            press=".onOpenFilterDialog"
+                            class="sapUiSmallMarginEnd" />
+                    </HBox>
+                </VBox>
+            </f:DynamicPageHeader>
+        </f:header>
+
+        <f:content>
+            <Table
+                id="employeeTable"
+                items="{
+                    path: '/Employee',
+                    parameters: {
+                        $count: true,
+                        $orderby: 'EmployeeName asc'
+                    }
+                }"
+                growing="true"
+                growingThreshold="20"
+                growingScrollToLoad="true"
+                noDataText="{i18n>noDataMessage}"
+                busyIndicatorDelay="0"
+                updateFinished=".onTableUpdateFinished"
+                mode="SingleSelectMaster"
+                selectionChange=".onEmployeeSelect">
+
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <Title id="tableTitle" text="{i18n>dashboardTitle}" level="H3" />
+                        <ToolbarSpacer />
+                        <Text id="countDisplay" text="" />
+                    </OverflowToolbar>
+                </headerToolbar>
+
+                <columns>
+                    <Column width="120px" hAlign="Begin">
+                        <Text text="{i18n>columnEmployeeId}" />
+                    </Column>
+                    <Column width="200px" hAlign="Begin">
+                        <Text text="{i18n>columnEmployeeName}" />
+                    </Column>
+                    <Column width="130px" hAlign="Begin">
+                        <Text text="{i18n>columnCompanyCode}" />
+                    </Column>
+                    <Column width="140px" hAlign="Begin">
+                        <Text text="{i18n>columnPersonnelArea}" />
+                    </Column>
+                    <Column width="130px" hAlign="Begin">
+                        <Text text="{i18n>columnEmployeeGroup}" />
+                    </Column>
+                    <Column width="140px" hAlign="Begin">
+                        <Text text="{i18n>columnEmployeeSubGroup}" />
+                    </Column>
+                    <Column width="120px" hAlign="Begin">
+                        <Text text="{i18n>columnOrgUnit}" />
+                    </Column>
+                    <Column width="120px" hAlign="Begin">
+                        <Text text="{i18n>columnPositionId}" />
+                    </Column>
+                    <Column width="100px" hAlign="Begin">
+                        <Text text="{i18n>columnStatus}" />
+                    </Column>
+                </columns>
+
+                <items>
+                    <ColumnListItem
+                        type="Navigation"
+                        press=".onEmployeePress">
+                        <cells>
+                            <Text text="{EmployeeId}" />
+                            <Text text="{EmployeeName}" />
+                            <Text text="{CompanyCode}" />
+                            <Text text="{PersonnelArea}" />
+                            <Text text="{EmployeeGroup}" />
+                            <Text text="{EmployeeSubGroup}" />
+                            <Text
+                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                text="{
+                                    parts: [{path: 'OrganizationalUnit'}, {value: 'OrganizationalUnit'}],
+                                    formatter: 'Formatter.formatSpecialValue'
+                                }" />
+                            <Text
+                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                text="{
+                                    parts: [{path: 'PositionId'}, {value: 'PositionId'}],
+                                    formatter: 'Formatter.formatSpecialValue'
+                                }" />
+                            <ObjectStatus
+                                core:require="{Formatter: 'com/kaar/zpr/employee/dashboard/model/formatter'}"
+                                text="{
+                                    path: 'ValidTo',
+                                    formatter: 'Formatter.formatStatus'
+                                }"
+                                state="{
+                                    path: 'ValidTo',
+                                    formatter: 'Formatter.formatStatusState'
+                                }" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+
+    <!-- Filter Dialog -->
+    <ViewSettingsDialog
+        id="filterDialog"
+        title="{i18n>filterDialogTitle}"
+        confirm=".onFilterConfirm"
+        reset=".onFilterReset">
+        <filterItems>
+            <ViewSettingsCustomItem
+                id="companyCodeFilterItem"
+                text="{i18n>columnCompanyCode}"
+                count="0">
+                <customControl>
+                    <MultiComboBox
+                        id="companyCodeMultiCombo"
+                        placeholder="{i18n>columnCompanyCode}">
+                        <items>
+                            <core:Item key="AT01" text="AT01" />
+                            <core:Item key="CA04" text="CA04" />
+                            <core:Item key="US01" text="US01" />
+                            <core:Item key="DE01" text="DE01" />
+                        </items>
+                    </MultiComboBox>
+                </customControl>
+            </ViewSettingsCustomItem>
+            <ViewSettingsCustomItem
+                id="personnelAreaFilterItem"
+                text="{i18n>columnPersonnelArea}"
+                count="0">
+                <customControl>
+                    <MultiComboBox
+                        id="personnelAreaMultiCombo"
+                        placeholder="{i18n>columnPersonnelArea}">
+                        <items>
+                            <core:Item key="CA04" text="CA04" />
+                            <core:Item key="AT01" text="AT01" />
+                            <core:Item key="US01" text="US01" />
+                        </items>
+                    </MultiComboBox>
+                </customControl>
+            </ViewSettingsCustomItem>
+            <ViewSettingsCustomItem
+                id="employeeGroupFilterItem"
+                text="{i18n>columnEmployeeGroup}"
+                count="0">
+                <customControl>
+                    <Select id="employeeGroupSelect" width="100%">
+                        <items>
+                            <core:Item key="" text="{i18n>allToggle}" />
+                            <core:Item key="1" text="1 - Active" />
+                            <core:Item key="2" text="2 - External" />
+                            <core:Item key="3" text="3 - Pensioner" />
+                        </items>
+                    </Select>
+                </customControl>
+            </ViewSettingsCustomItem>
+            <ViewSettingsCustomItem
+                id="costCenterFilterItem"
+                text="{i18n>columnCostCenter}"
+                count="0">
+                <customControl>
+                    <Input id="costCenterInput" placeholder="{i18n>columnCostCenter}" />
+                </customControl>
+            </ViewSettingsCustomItem>
+            <ViewSettingsCustomItem
+                id="orgUnitFilterItem"
+                text="{i18n>columnOrgUnit}"
+                count="0">
+                <customControl>
+                    <Input id="orgUnitInput" placeholder="{i18n>columnOrgUnit}" />
+                </customControl>
+            </ViewSettingsCustomItem>
+        </filterItems>
+    </ViewSettingsDialog>
+
+</mvc:View>
